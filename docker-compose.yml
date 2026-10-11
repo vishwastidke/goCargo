@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: gocargo-db
+    environment:
+      POSTGRES_USER: gocargo
+      POSTGRES_PASSWORD: admin@123
+      POSTGRES_DB: cargo-db
+    ports:
+      - "5433:5432"
+    volumes:
+      - gocargo_data:/var/lib/postgresql/data
+
+volumes:
+  gocargo_data:
