@@ -2,11 +2,13 @@
   "name": "gocargo",
   "version": "1.0.0",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "type":"module",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "lint": "eslint .",
+    "format": "prettier --write ."
   },
   "author": "vishwastidke",
   "license": "ISC",
@@ -18,6 +20,11 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.31.11"
+    "@eslint/js": "^10.0.1",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.12.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10"
   }
 }
