@@ -8,6 +8,13 @@
       "when": 1791737809222,
       "tag": "0000_fancy_obadiah_stane",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792260053840,
+      "tag": "0001_known_big_bertha",
+      "breakpoints": true
     }
   ]
 }
