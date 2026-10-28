@@ -1,7 +1,6 @@
 import bcrypt from "bcrypt"
 
 export async function hashPassword(password) {
-  //console.log("password received:", typeof password, password);
   return bcrypt.hash(password, 10);
 }
 
