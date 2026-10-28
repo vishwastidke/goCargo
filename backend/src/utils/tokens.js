@@ -15,15 +15,13 @@ const config = {
 };
 
 export function generateAccessToken(type, data) {
-  console.log("token.js:", type);
-  console.log("token.js:", data);
+
   const { secret, expiresIn , pick } = config[type];
   return jwt.sign({ ...pick(data), type }, secret, { expiresIn });
 }
 
 export function generateRefreshToken(type, data) {
-  console.log("token.js:", type);
-  console.log("token.js:", data);
+
   const { secret, expiresIn, pick } = config[type];
   return jwt.sign({ ...pick(data), type }, secret, { expiresIn });
 }
