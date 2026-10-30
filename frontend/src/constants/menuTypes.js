@@ -1,0 +1,6 @@
+export const MENU_TYPES = {
+  SHIPPER: 'SHIPPER',
+  LSP: 'LSP',
+  LSP_PENDING: 'LSP_PENDING',
+  ADMIN: 'ADMIN',
+};
