@@ -1,4 +1,4 @@
-import {ApiError} from '../utils/api-error.js'
+import { ApiError } from '../utils/api-error.js';
 
 export function errorHandler(err, req, res, next) {
   if (err instanceof ApiError) {
@@ -7,15 +7,15 @@ export function errorHandler(err, req, res, next) {
       code: err.code,
       message: err.message,
       errors: err.error,
-      msg: "from error handler"
-    })
+      msg: 'from error handler',
+    });
   }
 
-  console.error(err) // details stay in the server log
+  console.error(err); // details stay in the server log
   res.status(500).json({
     success: false,
     code: 'INTERNAL_ERROR',
     message: 'Something went wrong',
     errors: [],
-  })
+  });
 }

@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer'
+import nodemailer from 'nodemailer';
 
 let transporterPromise;
 
@@ -27,4 +27,4 @@ function getTransporter() {
   return transporterPromise;
 }
 
-export {getTransporter}
+export { getTransporter };
