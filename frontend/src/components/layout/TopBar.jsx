@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { IconMenu2 } from '@tabler/icons-react';
 import UserMenu from './UserMenu';
 import { getTopbarEntry } from '../../config/topbarConfig';
-import {getMenuType} from '../../config/menuHelper'
+import { getMenuType } from '../../config/menuHelper';
 import { selectUser } from '../../store/AuthSlice';
 
 export default function Topbar({ onMenuClick }) {
@@ -12,9 +12,7 @@ export default function Topbar({ onMenuClick }) {
   const menuType = getMenuType(user);
 
   const { title, actions } = getTopbarEntry(pathname);
-  const visibleActions = actions.filter(
-    (a) => !a.visibleTo || a.visibleTo.includes(menuType)
-  );
+  const visibleActions = actions.filter((a) => !a.visibleTo || a.visibleTo.includes(menuType));
 
   return (
     <header className="flex h-topbar shrink-0 items-center gap-3 border-b border-line bg-surface px-6">

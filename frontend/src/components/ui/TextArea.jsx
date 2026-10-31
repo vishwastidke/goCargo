@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 
 const Textarea = forwardRef(function Textarea(
   { invalid = false, rows = 3, className = '', ...props },
-  ref
+  ref,
 ) {
   return (
     <textarea

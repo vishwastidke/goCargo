@@ -40,4 +40,3 @@ export const AUTH_STATUS = {
     message: 'Please try again in a moment.',
   },
 };
-

@@ -15,4 +15,4 @@ export const AUTH_ERRORS = {
     tone: 'danger',
     message: 'An account with this email already exists. Try logging in.',
   },
-}
+};

@@ -25,7 +25,7 @@ const Button = forwardRef(function Button(
     onExpire,
     ...props
   },
-  ref
+  ref,
 ) {
   return (
     <button

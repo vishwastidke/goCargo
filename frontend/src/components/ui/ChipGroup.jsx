@@ -1,6 +1,6 @@
 const ChipGroup = function ChipGroup({
-  options, 
-  value, 
+  options,
+  value,
   onChange,
   multiple = false,
   invalid = false,

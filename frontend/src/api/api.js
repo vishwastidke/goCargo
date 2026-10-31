@@ -1,17 +1,17 @@
 // api.js
-import axios from "axios";
+import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1",
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1',
   withCredentials: true,
 });
 
 // 401 on these means "wrong details" or "no session", not "token expired"
 const NO_REFRESH_URLS = [
-  "/auth/login",
-  "/auth/register",
-  "/auth/refresh-token",
-  "/auth/resend-email-verification",
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh-token',
+  '/auth/resend-email-verification',
 ];
 
 let onAuthFailure = () => {};
@@ -54,13 +54,12 @@ let refreshPromise = null;
 
 // 1. Ensure refresh-token is strictly in NO_REFRESH_URLS to prevent loop
 
-
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config;
     const status = error.response?.status;
-    
+
     // Check if the request is in the skip list
     const isSkipUrl = NO_REFRESH_URLS.some((u) => original?.url?.includes(u));
 
@@ -78,7 +77,7 @@ api.interceptors.response.use(
           .post(
             '/auth/refresh-token',
             {},
-            { withCredentials: true } // CRUCIAL if refresh token is in httpOnly cookie
+            { withCredentials: true }, // CRUCIAL if refresh token is in httpOnly cookie
           )
           .then((res) => {
             // If backend returns new access token in JSON body:
@@ -106,12 +105,10 @@ api.interceptors.response.use(
       onAuthFailure();
       return Promise.reject(refreshError);
     }
-  }
+  },
 );
 export default api;
 
 export const getErrorMessage = (error) =>
   error?.response?.data ||
-  (error?.request
-    ? "Cannot reach the server. Please try again."
-    : "Something went wrong");
+  (error?.request ? 'Cannot reach the server. Please try again.' : 'Something went wrong');

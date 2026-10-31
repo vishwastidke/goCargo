@@ -7,11 +7,11 @@ import { selectUser } from '../../store/AuthSlice';
 // import { getPendingLspCount } from '../../api/admin';
 
 export default function Sidebar({ open, onClose }) {
-  console.log("selectuser",selectUser)
+  console.log('selectuser', selectUser);
   const user = useSelector(selectUser);
   const menuType = getMenuType(user);
   const items = NAV_CONFIG[menuType] ?? [];
-  console.log("sidebar:", user)
+  console.log('sidebar:', user);
   // Only admins need this number, so only admins make the request.
   // const { data: pendingCount = 0 } = useQuery({
   //   queryKey: ['admin', 'pending-lsp-count'],
@@ -22,7 +22,11 @@ export default function Sidebar({ open, onClose }) {
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-30 bg-ink/40 lg:hidden" onClick={onClose} aria-hidden="true" />
+        <div
+          className="fixed inset-0 z-30 bg-ink/40 lg:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
       )}
 
       <aside

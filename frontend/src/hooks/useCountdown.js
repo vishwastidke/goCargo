@@ -36,8 +36,8 @@ export default function useCountdown(until, onExpire) {
     return () => clearInterval(id);
   }, [target]);
 
-  return { 
-    remainingMs, 
-    isExpired: target != null && remainingMs === 0 
+  return {
+    remainingMs,
+    isExpired: target != null && remainingMs === 0,
   };
 }

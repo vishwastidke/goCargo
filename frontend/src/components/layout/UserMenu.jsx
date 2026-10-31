@@ -48,7 +48,7 @@ export default function UserMenu() {
         aria-label="Open user menu"
         className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-line"
       >
-        <Avatar name={user?.name} />
+        <Avatar name={user?.data?.name} />
       </button>
 
       {open && (
@@ -56,8 +56,13 @@ export default function UserMenu() {
           role="menu"
           className="absolute right-0 z-50 mt-2 w-48 rounded-banner border border-line bg-surface p-1 shadow-float"
         >
-          <div className="px-3 py-2 text-small text-ink-muted">{user?.name}</div>
-          <Link to={ROUTES.PROFILE} role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
+          <div className="px-3 py-2 text-small text-ink-muted ">{user?.name}</div>
+          <Link
+            to={ROUTES.PROFILE}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className={itemClass}
+          >
             <IconUser size={16} /> Profile
           </Link>
           <button type="button" role="menuitem" onClick={handleLogout} className={itemClass}>
