@@ -1,12 +1,6 @@
 import { useRef } from 'react';
 
-export default function Tabs({
-  tabs, 
-  value,
-  onChange, 
-  label = 'Sections', 
-  className = '',
-}) {
+export default function Tabs({ tabs, value, onChange, label = 'Sections', className = '' }) {
   const tabRefs = useRef([]);
 
   const handleKeyDown = (event, index) => {

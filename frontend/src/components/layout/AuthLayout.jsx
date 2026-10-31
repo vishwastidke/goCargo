@@ -1,4 +1,4 @@
-import { BrandHeader } from "./BrandHeader";
+import { BrandHeader } from './BrandHeader';
 
 export default function AuthLayout({ children }) {
   return (

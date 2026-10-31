@@ -3,7 +3,6 @@ import {
   IconMessage2,
   IconCurrencyDollar,
   IconContainer,
-  IconProgressHelp,
   IconBuildingWarehouse,
   IconUsers,
   IconLayoutDashboard,
@@ -15,16 +14,12 @@ export const NAV_CONFIG = {
   [MENU_TYPES.SHIPPER]: [
     { label: 'Bookings', path: ROUTES.BOOKINGS, icon: IconListDetails },
     { label: 'Messages', path: ROUTES.MESSAGES, icon: IconMessage2 },
-    { label: 'Payments', path: ROUTES.PAYMENTS, icon: IconCurrencyDollar },
   ],
   [MENU_TYPES.LSP]: [
     { label: 'Containers', path: ROUTES.CONTAINERS, icon: IconContainer },
     { label: 'Bookings', path: ROUTES.BOOKINGS, icon: IconListDetails },
     { label: 'Messages', path: ROUTES.MESSAGES, icon: IconMessage2 },
     { label: 'Earnings', path: ROUTES.EARNINGS, icon: IconCurrencyDollar },
-  ],
-  [MENU_TYPES.LSP_PENDING]: [
-    { label: 'Status', path: ROUTES.ACCOUNT_STATUS, icon: IconProgressHelp },
   ],
   [MENU_TYPES.ADMIN]: [
     { label: 'Overview', path: ROUTES.ADMIN, icon: IconLayoutDashboard },

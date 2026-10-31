@@ -16,7 +16,12 @@ export const TOPBAR_CONFIG = [
     path: ROUTES.CONTAINERS,
     title: 'Containers',
     actions: [
-      { label: 'New container', icon: IconPlus, to: ROUTES.CONTAINERS_NEW, visibleTo: [MENU_TYPES.LSP] },
+      {
+        label: 'New container',
+        icon: IconPlus,
+        to: ROUTES.CONTAINERS_NEW,
+        visibleTo: [MENU_TYPES.LSP],
+      },
     ],
   },
   { path: bookingPath(':id'), title: 'Booking', actions: [] },

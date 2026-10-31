@@ -1,4 +1,4 @@
-import useCountdown from "../../hooks/useCountDown";
+import useCountdown from '../../hooks/useCountDown';
 
 function format(ms) {
   const total = Math.ceil(ms / 1000);
@@ -12,9 +12,8 @@ function format(ms) {
 export default function Countdown({
   until, // time from the server, e.g. booking.holdExpiresAt
   onExpire, // called once when it reaches zero
-  className = 'text-display text-warning-ink', 
+  className = 'text-display text-warning-ink',
 }) {
-  
   const { remainingMs } = useCountdown(until, onExpire);
 
   return (

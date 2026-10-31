@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 
 const Select = forwardRef(function Select(
   { invalid = false, placeholder, className = '', children, ...props },
-  ref
+  ref,
 ) {
   return (
     <select

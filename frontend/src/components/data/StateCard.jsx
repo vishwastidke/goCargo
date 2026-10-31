@@ -9,7 +9,6 @@ export default function StateCard({
   summary,
   action,
 }) {
-
   console.log({
     icon: typeof Icon,
     title: typeof title,
@@ -18,12 +17,12 @@ export default function StateCard({
     summaryVal: summary,
     action: typeof action,
   });
-  console.log("statecard-tone:", tone)
-  console.log("statecard-icon:", Icon)
-  console.log("statecard-title:", title)
-  console.log("statecard-message:", message)
-  console.log("statecard-summary:", summary)
-  console.log(typeof summary)
+  console.log('statecard-tone:', tone);
+  console.log('statecard-icon:', Icon);
+  console.log('statecard-title:', title);
+  console.log('statecard-message:', message);
+  console.log('statecard-summary:', summary);
+  console.log(typeof summary);
   return (
     <div className="flex flex-col items-center text-center">
       {Icon && (

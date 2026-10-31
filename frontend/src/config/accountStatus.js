@@ -1,8 +1,4 @@
-export const ACCOUNT_STATUS_CODES = [
-  'LSP_PENDING_APPROVAL',
-  'LSP_REJECTED',
-  'ACCOUNT_SUSPENDED',
-]
+export const ACCOUNT_STATUS_CODES = ['LSP_PENDING_APPROVAL', 'LSP_REJECTED', 'ACCOUNT_SUSPENDED'];
 
 export const ACCOUNT_STATUS = {
   LSP_PENDING_APPROVAL: {
@@ -23,4 +19,4 @@ export const ACCOUNT_STATUS = {
     title: 'Account suspended',
     message: 'Your account has been suspended. Please contact support.',
   },
-}
+};

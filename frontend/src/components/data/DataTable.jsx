@@ -17,23 +17,23 @@ import Button from '../ui/Button';
 import ChipGroup from '../ui/ChipGroup';
 import EmptyState from '../ui/EmptyState';
 
-const EMPTY = []; 
+const EMPTY = [];
 
 const defaultColumn = {
-  filterFn: 'equalsString', 
+  filterFn: 'equalsString',
 };
 
 export default function DataTable({
-  columns, 
+  columns,
   data = EMPTY,
   isLoading = false,
   pageSize = 10,
-  filters, 
-  onRowClick, 
-  getRowId, 
-  initialSorting = [], 
-  emptyState, 
-  bordered = true, 
+  filters,
+  onRowClick,
+  getRowId,
+  initialSorting = [],
+  emptyState,
+  bordered = true,
   ariaLabel = 'Data table',
   className = '',
 }) {
@@ -97,7 +97,11 @@ export default function DataTable({
           bordered ? 'rounded-card border border-line' : ''
         }`}
       >
-        <table aria-label={ariaLabel} aria-busy={isLoading} className="w-full border-collapse text-left">
+        <table
+          aria-label={ariaLabel}
+          aria-busy={isLoading}
+          className="w-full border-collapse text-left"
+        >
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id} className="border-b border-line bg-page">
@@ -109,7 +113,11 @@ export default function DataTable({
                       key={header.id}
                       scope="col"
                       aria-sort={
-                        sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
+                        sorted === 'asc'
+                          ? 'ascending'
+                          : sorted === 'desc'
+                            ? 'descending'
+                            : undefined
                       }
                       className={`px-3 py-2 text-small font-medium text-ink-soft ${
                         header.column.columnDef.meta?.headerClassName ?? ''
@@ -158,12 +166,9 @@ export default function DataTable({
               <tr>
                 <td colSpan={columnCount}>
                   {data.length === 0 ? (
-                    emptyState ?? <EmptyState title="Nothing here yet" />
+                    (emptyState ?? <EmptyState title="Nothing here yet" />)
                   ) : (
-                    <EmptyState
-                      title="No results"
-                      message="No rows match the selected filters."
-                    />
+                    <EmptyState title="No results" message="No rows match the selected filters." />
                   )}
                 </td>
               </tr>

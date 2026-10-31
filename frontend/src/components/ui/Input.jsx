@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 
 const Input = forwardRef(function Input(
   { type = 'text', invalid = false, className = '', ...props },
-  ref
+  ref,
 ) {
   return (
     <input

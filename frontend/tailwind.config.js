@@ -83,7 +83,15 @@ export default {
 
     // ---------- Typography (replaced) ----------
     fontFamily: {
-      sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+      sans: [
+        'Inter',
+        'ui-sans-serif',
+        'system-ui',
+        '-apple-system',
+        'Segoe UI',
+        'Roboto',
+        'sans-serif',
+      ],
     },
     // Only these sizes exist. Weight is baked into the larger ones.
     fontSize: {

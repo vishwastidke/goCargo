@@ -1,13 +1,33 @@
+// export function getHomePath(user) {
+//   const role = user?.data?.role || user?.role;
+//   switch (role) {
+//     case 'ADMIN':
+//       return '/admin';
+//     case 'SHIPPER':
+//       return '/home';
+//     case 'LSP':
+//       return '/home';
+//     default:
+//       return '/';
+//   }
+// }
+
+import { ROUTES } from '../constants/routes';
+import { MENU_TYPES } from '../constants/menuTypes';
+export const getRole = (user) => user?.role ?? user?.data?.role;
+
 export function getHomePath(user) {
-  const role = user?.data?.role || user?.role;
-  switch (role) {
+  switch (getRole(user)) {
     case 'ADMIN':
-      return '/admin';
+      return ROUTES.ADMIN;
     case 'SHIPPER':
-      return '/home';
+      return ROUTES.BOOKINGS;
     case 'LSP':
-      return '/home';
+      return ROUTES.CONTAINERS;
     default:
-      return '/';
+      return ROUTES.LANDING;
   }
 }
+
+// MENU_TYPES needs the keys SHIPPER, LSP, ADMIN (LSP_PENDING can be deleted)
+export const getMenuType = (user) => MENU_TYPES[getRole(user)] ?? null;

@@ -8,7 +8,7 @@ export default function ConfirmDialog({
   message,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
-  tone = 'primary', 
+  tone = 'primary',
   loading = false,
   onConfirm,
 }) {
@@ -39,7 +39,7 @@ export default function ConfirmDialog({
                 variant={tone === 'danger' ? 'danger' : 'primary'}
                 loading={loading}
                 onClick={(e) => {
-                  e.preventDefault(); 
+                  e.preventDefault();
                   onConfirm();
                 }}
               >
