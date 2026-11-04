@@ -55,6 +55,13 @@ export const lspProfile = pgTable('lsp_profile', {
   approvalStatus: varchar('approval_status', { length: 20 }).notNull().default('PENDING'),
 });
 
+export const terminals = pgTable('terminals', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: varchar('name', { length: 255 }).notNull().unique(),
+  city: varchar('city', { length: 100 }),
+  country: varchar('country', { length: 100 }),
+});
+
 export const containers = pgTable(
   'containers',
   {
@@ -63,22 +70,26 @@ export const containers = pgTable(
       .notNull()
       .references(() => lspProfile.userId),
 
-    originTerminal: varchar('origin_terminal', { length: 255 }).notNull(),
-    destinationTerminal: varchar('destination_terminal', { length: 255 }).notNull(),
+    originTerminal: varchar('origin_terminal', { length: 255 })
+      .notNull()
+      .references(() => terminals.name),
+    destinationTerminal: varchar('destination_terminal', { length: 255 })
+      .notNull()
+      .references(() => terminals.name),
     containerType: varchar('container_type', { length: 20 }).notNull(),
 
     departureAt: timestamp('departure_at').notNull(),
     cutoffAt: timestamp('cutoff_at').notNull(),
 
-    containerLength: doublePrecision('container_length'),
-    containerWidth: doublePrecision('container_width'),
-    containerHeight: doublePrecision('container_height'),
+    containerLength: doublePrecision('container_length').notNull(),
+    containerWidth: doublePrecision('container_width').notNull(),
+    containerHeight: doublePrecision('container_height').notNull(),
 
     totalCbm: doublePrecision('total_cbm').notNull(),
     availableCbm: doublePrecision('available_cbm').notNull(),
     totalWeightKg: doublePrecision('total_weight_kg').notNull(),
     availableWeightKg: doublePrecision('available_weight_kg').notNull(),
-    minCbmRequired: doublePrecision('min_cbm_required'),
+    minCbmRequired: doublePrecision('min_cbm_required').notNull(),
 
     pricePerCbm: numeric('price_per_cbm', { precision: 12, scale: 2 }).notNull(),
 
