@@ -18,4 +18,5 @@ export function errorHandler(err, req, res, next) {
     message: 'Something went wrong',
     errors: [],
   });
+  next();
 }
