@@ -35,7 +35,6 @@ const updateContainerHandler = asyncHandler(async (req, res) => {
   const containerId = req.params.id;
   const data = req.body;
   const user = req.user;
-  console.log('containerid:', containerId);
 
   if (!containerId) {
     throw new ApiError(404, 'Invalid container ID');
@@ -80,7 +79,6 @@ const getMyContainersHandlers = asyncHandler(async (req, res) => {
   if (!id) {
     throw new ApiError(404, "Can't find user");
   }
-
   const containers = await getMyContainers(id, { page, limit, tab });
 
   return res.status(200).json(
@@ -141,18 +139,6 @@ const listBookableContainersHandler = asyncHandler(async (req, res) => {
   );
 });
 
-// controllers/container.controller.js
-
-// export async function searchContainersHandler(req, res, next) {
-//   try {
-//     const result = await searchContainers(req.validatedQuery);
-//     return res.status(200).json(result);
-//   } catch (err) {
-//     if (err.status) return res.status(err.status).json({ message: err.message });
-//     next(err);
-//   }
-// }
-
 export {
   addContainer,
   updateContainerHandler,
@@ -161,7 +147,3 @@ export {
   getContainerByIdHandler,
   listBookableContainersHandler,
 };
-
-// const listMyContainersHandlers = asyncHandler(async (req, res)=>{
-
-// })
