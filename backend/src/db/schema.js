@@ -7,8 +7,21 @@ import {
   doublePrecision,
   numeric,
   boolean,
+  integer,
   index,
+  uniqueIndex,
+  check,
+  primaryKey,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { BookingStatusEnum, TRANSIT_SOURCE, TransitMileStonesEnum } from '../utils/constants.js';
+
+const inList = (col, obj) =>
+  sql`${col} in (${sql.raw(
+    Object.values(obj)
+      .map((v) => `'${v}'`)
+      .join(','),
+  )})`;
 
 export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -18,7 +31,7 @@ export const users = pgTable('users', {
   role: varchar('role', { length: 20 }).notNull(),
   refreshToken: varchar('refresh_token_hash', { length: 64 }),
   emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const emailVerificationTokens = pgTable(
@@ -78,8 +91,9 @@ export const containers = pgTable(
       .references(() => terminals.name),
     containerType: varchar('container_type', { length: 20 }).notNull(),
 
-    departureAt: timestamp('departure_at').notNull(),
-    cutoffAt: timestamp('cutoff_at').notNull(),
+    departureAt: timestamp('departure_at', { withTimezone: true }).notNull(),
+    cutoffAt: timestamp('cutoff_at', { withTimezone: true }).notNull(),
+    estimatedArrivalAt: timestamp('estimated_arrival_at', { withTimezone: true }).notNull(),
 
     containerLength: doublePrecision('container_length').notNull(),
     containerWidth: doublePrecision('container_width').notNull(),
@@ -96,8 +110,8 @@ export const containers = pgTable(
     categoriesAllowed: text('categories_allowed').array(),
     isActive: boolean('is_active').notNull().default(true),
 
-    createdAt: timestamp('created_at').notNull().defaultNow(),
-    updatedAt: timestamp('updated_at')
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
@@ -105,6 +119,15 @@ export const containers = pgTable(
   (t) => [
     index('containers_search_idx').on(t.originTerminal, t.destinationTerminal, t.departureAt),
     index('containers_lsp_idx').on(t.lspId),
+    check(
+      'containers_cbm_range',
+      sql`${t.availableCbm} >= 0 and ${t.availableCbm} <= ${t.totalCbm}`,
+    ),
+    check(
+      'containers_weight_range',
+      sql`${t.availableWeightKg} >= 0 and ${t.availableWeightKg} <= ${t.totalWeightKg}`,
+    ),
+    check('containers_arrival_after_departure', sql`${t.estimatedArrivalAt} > ${t.departureAt}`),
   ],
 );
 
@@ -137,19 +160,32 @@ export const bookings = pgTable(
     consigneePhone: varchar('consignee_phone', { length: 30 }),
 
     status: varchar('status', { length: 30 }).notNull(),
-    holdExpiresAt: timestamp('hold_expires_at'),
-    deliveryCode: varchar('delivery_code', { length: 10 }),
+    holdExpiresAt: timestamp('hold_expires_at', { withTimezone: true }),
+    holdExtendedAt: timestamp('hold_extended_at', { withTimezone: true }),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
 
-    createdAt: timestamp('created_at').notNull().defaultNow(),
-    updatedAt: timestamp('updated_at')
+    deliveryCode: varchar('delivery_code', { length: 10 }),
+    deliveryCodeAttempts: integer('delivery_code_attempts').notNull().default(0),
+    deliveryLockedUntil: timestamp('delivery_locked_until', { withTimezone: true }),
+
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
   (t) => [
+    index('bookings_created_idx').on(t.createdAt.desc()),
     index('bookings_container_idx').on(t.containerId),
     index('bookings_shipper_idx').on(t.shipperId),
     index('bookings_status_hold_idx').on(t.status, t.holdExpiresAt),
+    uniqueIndex('bookings_one_held_per_shipper_container')
+      .on(t.shipperId, t.containerId)
+      .where(sql`${t.status} = 'held'`),
+    check('bookings_status_valid', inList(t.status, BookingStatusEnum)),
+    check('bookings_cbm_positive', sql`${t.bookedCbm} > 0`),
+    check('bookings_weight_positive', sql`${t.cargoWeightKg} > 0`),
   ],
 );
 
@@ -161,12 +197,17 @@ export const transitStatus = pgTable(
       .notNull()
       .references(() => bookings.id, { onDelete: 'cascade' }),
     status: varchar('status', { length: 30 }).notNull(),
-    updatedBy: uuid('updated_by')
-      .notNull()
-      .references(() => users.id),
-    createdAt: timestamp('created_at').notNull().defaultNow(),
+    source: varchar('source', { length: 20 }).notNull(),
+    updatedBy: uuid('updated_by').references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
   },
-  (t) => [index('transit_booking_idx').on(t.bookingId)],
+  (t) => [
+    uniqueIndex('transit_booking_status_uq').on(t.bookingId, t.status),
+    index('transit_booking_occurred_idx').on(t.bookingId, t.occurredAt.desc(), t.status),
+    check('transit_status_valid', inList(t.status, TransitMileStonesEnum)),
+    check('transit_source_valid', inList(t.source, TRANSIT_SOURCE)),
+  ],
 );
 
 export const chatMessages = pgTable(
@@ -180,7 +221,25 @@ export const chatMessages = pgTable(
       .notNull()
       .references(() => users.id),
     message: text('message').notNull(),
+    clientId: varchar('client_id', { length: 40 }),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
-  (t) => [index('chat_booking_idx').on(t.bookingId, t.createdAt)],
+  (t) => [
+    index('chat_booking_idx').on(t.bookingId, t.createdAt),
+    uniqueIndex('chat_sender_client_uidx').on(t.senderId, t.clientId),
+  ],
+);
+
+export const chatReads = pgTable(
+  'chat_reads',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    bookingId: uuid('booking_id')
+      .notNull()
+      .references(() => bookings.id, { onDelete: 'cascade' }),
+    lastReadAt: timestamp('last_read_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.bookingId] })],
 );
