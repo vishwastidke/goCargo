@@ -16,17 +16,22 @@ import {
 import { db } from '../db/index.js';
 import { containers, lspProfile, bookings, terminals } from '../db/schema.js';
 import { ApiError } from '../utils/api-error.js';
-import { cbmFromFeet } from '../utils/constants.js';
-
+import { calcCbm } from '../utils/constants.js';
+import { PgDialect } from 'drizzle-orm/pg-core';
 const LSP_ONLY_FIELDS = [
   'departureAt',
   'cutoffAt',
+  'estimatedArrivalAt',
   'minCbmRequired',
   'pricePerCbm',
   'categoriesAllowed',
 ];
 
-const bookingsCount = sql`(select count(*)::int from ${bookings} where ${bookings.containerId} = ${containers.id})`;
+const bookingsCount = sql`(
+  SELECT count(*)::int 
+  FROM ${bookings} 
+  WHERE ${bookings.containerId} = ${containers.id}
+)`.as('bookings_count');
 
 const publicColumns = {
   id: containers.id,
@@ -56,7 +61,8 @@ const bookableCondition = () => {
 const withDisplayState = (c) => {
   let displayStatus = 'OPEN';
   if (c.status === 'INACTIVE') displayStatus = 'INACTIVE';
-  else if (c.cutoffAt <= new Date()) displayStatus = 'DEPARTED';
+  else if (c.cutoffAt <= new Date()) displayStatus = 'CLOSED';
+  else if (c.departureAt <= new Date()) displayStatus = 'DEPARTED';
   else if (c.availableCbm <= 0 || (c.minCbmRequired && c.availableCbm < c.minCbmRequired))
     displayStatus = 'FULL';
   return { ...c, displayStatus };
@@ -90,9 +96,20 @@ export async function createContainer(lspId, input) {
   }
 
   if (input.originTerminal === input.destinationTerminal) {
-    throw new ApiError(400, 'Orifing and Destination must be Different');
+    throw new ApiError(400, 'Origin and Destination must be Different');
   }
 
+  if (input.availableCbm > input.totalCbm) {
+    throw new ApiError(400, 'Available CBM cannot be more than total CBM');
+  }
+
+  if (input.availableWeightKg > input.totalWeightKg) {
+    throw new ApiError(400, 'Available weight cannot be more than total weight');
+  }
+
+  if (input.minCbmRequired > input.availableCbm) {
+    throw new ApiError(400, 'Minimum CBM cannot be more than available CBM');
+  }
   const [created] = await db
     .insert(containers)
     .values({
@@ -103,15 +120,16 @@ export async function createContainer(lspId, input) {
 
       departureAt: input.departureAt,
       cutoffAt: input.cutoffAt,
+      estimatedArrivalAt: input.estimatedArrivalAt,
 
       containerLength: input.containerLength,
       containerWidth: input.containerWidth,
       containerHeight: input.containerHeight,
 
       totalCbm: input.totalCbm,
-      availableCbm: input.totalCbm,
+      availableCbm: input.availableCbm,
       totalWeightKg: input.totalWeightKg,
-      availableWeightKg: input.totalWeightKg,
+      availableWeightKg: input.availableWeightKg,
       minCbmRequired: input.minCbmRequired,
 
       pricePerCbm: String(input.pricePerCbm),
@@ -120,7 +138,6 @@ export async function createContainer(lspId, input) {
       isActive: input.isActive ?? true,
     })
     .returning();
-
   return created;
 }
 
@@ -155,6 +172,9 @@ export async function updateContainer(user, containerId, input) {
   if (input.departureAt && input.departureAt <= new Date()) {
     throw new ApiError(400, 'Departure must be in the future');
   }
+  if (input.estimatedArrivalAt < input.departureAt) {
+    throw new ApiError(400, 'ETA must be after departure');
+  }
   if (input.minCbmRequired !== undefined && input.minCbmRequired > container.totalCbm) {
     throw new ApiError(400, 'Minimum CBM cannot be more than total CBM');
   }
@@ -162,6 +182,7 @@ export async function updateContainer(user, containerId, input) {
   const changes = {};
   if (input.departureAt !== undefined) changes.departureAt = input.departureAt;
   if (input.cutoffAt !== undefined) changes.cutoffAt = input.cutoffAt;
+  if (input.estimatedArrivalAt !== undefined) changes.estimatedArrivalAt = input.estimatedArrivalAt;
   if (input.minCbmRequired !== undefined) changes.minCbmRequired = input.minCbmRequired;
   if (input.pricePerCbm !== undefined) changes.pricePerCbm = String(input.pricePerCbm);
   if (input.categoriesAllowed !== undefined) changes.categoriesAllowed = input.categoriesAllowed;
@@ -215,16 +236,23 @@ export async function deleteContainer(user, containerId) {
 }
 
 export async function getMyContainers(lspId, { page, limit, tab }) {
+  const bookingsCount = sql`(
+    SELECT count(*)::int 
+    FROM ${bookings} 
+    WHERE ${bookings.containerId} = ${containers}."id"
+  )`.as('bookings_count');
   const now = new Date();
   const conditions = [eq(containers.lspId, lspId)];
 
-  if (tab === 'active')
-    conditions.push((eq(containers.isActive, true), gt(containers.departureAt, now)));
-  if (tab === 'inactive') conditions.push((containers.departureAt, now));
-  if (tab === 'departed')
+  if (tab === 'active') {
+    conditions.push(eq(containers.isActive, true), gt(containers.departureAt, now));
+  } else if (tab === 'inactive') {
     conditions.push(eq(containers.isActive, false), gt(containers.departureAt, now));
+  } else if (tab === 'departed') {
+    conditions.push(lte(containers.departureAt, now));
+  }
 
-  const where = and(...conditions);
+  const where = conditions.length ? and(...conditions) : undefined;
 
   const [items, [{ total }]] = await Promise.all([
     db
@@ -235,6 +263,7 @@ export async function getMyContainers(lspId, { page, limit, tab }) {
         containerType: containers.containerType,
         departureAt: containers.departureAt,
         cutoffAt: containers.cutoffAt,
+        estimatedArrivalAt: containers.estimatedArrivalAt,
         availableCbm: containers.availableCbm,
         totalCbm: containers.totalCbm,
         pricePerCbm: containers.pricePerCbm,
@@ -243,7 +272,7 @@ export async function getMyContainers(lspId, { page, limit, tab }) {
       })
       .from(containers)
       .where(where)
-      .orderBy(desc(containers.createdAt))
+      .orderBy(desc(containers.createdAt), desc(containers.id))
       .limit(limit)
       .offset((page - 1) * limit),
     db.select({ total: count() }).from(containers).where(where),
@@ -263,6 +292,7 @@ export async function getContainerById(user, containerId) {
         containerType: containers.containerType,
         departureAt: containers.departureAt,
         cutoffAt: containers.cutoffAt,
+        estimatedArrivalAt: containers.estimatedArrivalAt,
         availableCbm: containers.availableCbm,
         pricePerCbm: containers.pricePerCbm,
         isActive: containers.isActive,
@@ -289,12 +319,26 @@ export async function getContainerById(user, containerId) {
       originTerminal: containers.originTerminal,
       destinationTerminal: containers.destinationTerminal,
       containerType: containers.containerType,
+
       departureAt: containers.departureAt,
       cutoffAt: containers.cutoffAt,
-      availableCbm: containers.availableCbm,
+      estimatedArrivalAt: containers.estimatedArrivalAt,
+      containerLength: containers.containerLength,
+      containerWidth: containers.containerWidth,
+      containerHeight: containers.containerHeight,
+
       totalCbm: containers.totalCbm,
+      availableCbm: containers.availableCbm,
+      totalWeightKg: containers.totalWeightKg,
+      availableWeightKg: containers.availableWeightKg,
+      minCbmRequired: containers.minCbmRequired,
+
       pricePerCbm: containers.pricePerCbm,
+
       isActive: containers.isActive,
+
+      categoriesAllowed: containers.categoriesAllowed,
+
       lspCompanyName: lspProfile.companyName,
       bookingsCount,
     })
@@ -307,7 +351,6 @@ export async function getContainerById(user, containerId) {
   if (user.role === 'LSP' && row.lspId !== user.id) {
     throw new ApiError(403, 'You can only view your own containers');
   }
-
   return { ...withDisplayState(row), hasBookings: row.bookingsCount > 0 };
 }
 
@@ -323,8 +366,7 @@ export async function listBookableContainers({
   height,
   weight,
 }) {
-  const neededCbm = cbmFromFeet(length, width, height);
-
+  const neededCbm = calcCbm(length, width, height);
   const where = and(
     bookableCondition(),
 
@@ -361,5 +403,3 @@ export async function listBookableContainers({
 
   return { items, page, limit, total, neededCbm };
 }
-
-
