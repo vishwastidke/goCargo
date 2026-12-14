@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import { users, lspProfile, shipperProfile, emailVerificationTokens } from '../db/schema.js';
+import { users, lspProfile, shipperProfile } from '../db/schema.js';
 import { ApiError } from '../utils/api-error.js';
-import { AvailableUserRoles, UserRolesEnum } from '../utils/constants.js';
+import { UserRolesEnum } from '../utils/constants.js';
 
 const profileTable = (role) => (role == UserRolesEnum.LSP ? lspProfile : shipperProfile);
 
@@ -16,8 +16,6 @@ export const isProfileComplete = (p) =>
   Boolean(p.companyName?.trim() && p.companyAddress?.trim() && p.contact?.trim());
 
 export async function updateProfile(id, role, body = {}) {
-  console.log('profileserviceid:', id);
-  console.log('profileservicebody', body);
   const changes = {};
 
   for (const key of Object.keys(EDITABLE_FIELDS)) {
@@ -31,7 +29,7 @@ export async function updateProfile(id, role, body = {}) {
     }
 
     if (value.trim().length > EDITABLE_FIELDS[key]) {
-      throw httpError(400, `${key} is too long`);
+      throw new ApiError(400, `${key} is too long`);
     }
     changes[key] = value.trim();
   }
@@ -52,7 +50,7 @@ export async function updateProfile(id, role, body = {}) {
 
 export async function getProfile(id, role) {
   const [user] = await db
-    .select({ name: users.name, email: users.email, role: users.role })
+    .select({ id: users.id, name: users.name, email: users.email, role: users.role })
     .from(users)
     .where(eq(users.id, id));
 
@@ -60,10 +58,14 @@ export async function getProfile(id, role) {
     throw new ApiError(404, 'User not found');
   }
 
+  if (user.role === 'ADMIN') {
+    return user;
+  }
+
   const table = profileTable(role);
   const [profile] = await db.select().from(table).where(eq(table.userId, id));
 
-  if (!user) {
+  if (!profile) {
     throw new ApiError(404, 'Profile not found');
   }
 
