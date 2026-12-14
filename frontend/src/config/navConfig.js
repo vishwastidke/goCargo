@@ -23,8 +23,8 @@ export const NAV_CONFIG = {
   ],
   [MENU_TYPES.ADMIN]: [
     { label: 'Overview', path: ROUTES.ADMIN, icon: IconLayoutDashboard },
-    { label: 'Shipper', path: ROUTES.ADMIN_SHIPPERS, icon: IconUsers },
-    { label: 'LSPs', path: ROUTES.ADMIN_SHIPPERS, icon: IconBuildingWarehouse },
+    { label: 'Exporter', path: ROUTES.ADMIN_SHIPPERS, icon: IconUsers },
+    { label: 'LSPs', path: ROUTES.ADMIN_LSPS, icon: IconBuildingWarehouse },
     { label: 'Bookings', path: ROUTES.ADMIN_BOOKINGS, icon: IconListDetails },
     { label: 'Containers', path: ROUTES.ADMIN_CONTAINERS, icon: IconContainer },
   ],
