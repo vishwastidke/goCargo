@@ -2,6 +2,7 @@ export const ERROR_CODES = {
   INVALID_CREDENTIALS: { status: 401, message: 'Email or password is incorrect.' },
   EMAIL_NOT_VERIFIED: { status: 403, message: 'Email not verified. Please verify your email.' },
   EMAIL_ALREADY_EXISTS: { status: 409, message: 'Email already registered' },
+  ALREADY_VERIFIED: { status: 409, message: 'Email already verified' },
   LINK_EXPIRED: { status: 429, message: 'Please wait a minute before requesting another email' },
   LINK_INVALID: {
     status: 400,
@@ -15,4 +16,41 @@ export const ERROR_CODES = {
   FORBIDDEN: { status: 403, message: 'You do not have access.' },
   VALIDATION_ERROR: { status: 400, message: 'Invalid input.' },
   INTERNAL_ERROR: { status: 500, message: 'Something went wrong.' },
+  CONTAINER_NOT_AVAILABLE: { status: 409, message: 'This container is no longer available.' },
+  BOOKING_WINDOW_CLOSED: {
+    status: 409,
+    message: `Booking closed. Please choose another container.`,
+  },
+  CUTOFF_PASSED: { status: 409, message: 'The cut-off time for this container has passed.' },
+  CATEGORY_NOT_ALLOWED: { status: 422, message: `This container does not accept this category.` },
+  CARGO_TOO_LARGE: { status: 422, message: 'Your cargo does not fit inside this container.' },
+  BELOW_MIN_CBM: {
+    status: 422,
+    message: `This container needs at least min required CBM per booking.`,
+  },
+  NOT_ENOUGH_SPACE: { status: 409, message: `NO enough Space is left on this container.` },
+  NOT_ENOUGH_WEIGHT: { status: 409, message: `Not enough weight capacity is left.` },
+  ALREADY_HOLDING: {
+    status: 409,
+    message: 'You already have an active booking on hold for this container.',
+  },
+  HOLD_LIMIT_REACHED: {
+    status: 429,
+    message: 'You have 3 unpaid bookings. Pay for or release one to continue.',
+  },
+  HOLD_EXPIRED: { status: 409, message: 'Your hold has ended.' },
+  EXTEND_ALREADY_USED: { status: 409, message: 'You have already extended this hold once.' },
+  EXTEND_NOT_POSSIBLE: { status: 409, message: `No extra time is possible` },
+  INVALID_STATE: {
+    status: 409,
+    message: "This action isn't available for the booking's current status.",
+  },
+  CODE_NOT_READY: { status: 409, message: 'The cargo is not ready for handover yet.' },
+  CODE_WRONG: { status: 422, message: `Wrong code. Try again with correct code` },
+  CODE_LOCKED: { status: 429, message: `Too many wrong tries. Try again after sometime.` },
+  SERVICE_UNAVAILABLE: {
+    status: 503,
+    message: 'Something went wrong on our side. Please try again.',
+  },
+  NOT_FOUND: { status: 404, message: 'Not found' },
 };
