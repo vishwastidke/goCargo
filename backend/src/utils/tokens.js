@@ -21,7 +21,7 @@ export function generateAccessToken(type, data) {
 
 export function generateRefreshToken(type, data) {
   const { secret, expiresIn, pick } = config[type];
-  return jwt.sign({ ...pick(data), type }, secret, { expiresIn });
+  return jwt.sign({ ...pick(data), type }, secret, { expiresIn, jwtid: crypto.randomUUID() });
 }
 export function verifyToken(type, token) {
   const { secret } = config[type];
