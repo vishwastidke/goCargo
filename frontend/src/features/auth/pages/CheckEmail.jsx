@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navigate, Link, useLocation } from 'react-router-dom';
 import AuthStatusScreen from '../AuthStatusScreen.jsx';
 import Button from '../../../components/ui/Button.jsx';
-import Countdown from '../../../components/ui/Button.jsx';
+import Countdown from '../../../components/ui/CountDown.jsx';
 import { resendVerifyEmail } from '../../auth/api/auth.api.js';
 import { toast } from 'sonner';
 import { AUTH_STATUS } from '../../../config/authstatusConfig.js';
@@ -38,7 +38,6 @@ export default function CheckEmail() {
   );
 
   if (!pending?.email) return <Navigate to="/" replace />;
-
   async function handleResend() {
     setSending(true);
     try {
@@ -60,7 +59,6 @@ export default function CheckEmail() {
       setSending(false);
     }
   }
-  console.log('checksumar:', pending.email);
   return (
     <AuthStatusScreen status={AUTH_STATUS.EMAIL_SENT} summary={pending.email}>
       <div className="mt-4 flex flex-col items-center gap-2 text-small text-ink-muted">
@@ -71,7 +69,11 @@ export default function CheckEmail() {
         ) : (
           <span>
             Resend available in{' '}
-            <Countdown until={pending.resendAvailableAt} onExpire={() => setCanResend(true)} />
+            <Countdown
+              until={pending.resendAvailableAt}
+              onExpire={() => setCanResend(true)}
+              className="text-small text-ink-muted"
+            />
           </span>
         )}
         <Link to="/" className="text-accent-ink">
