@@ -3,7 +3,6 @@ let inflight = null;
 
 export const getProfile = async () => {
   const res = await api.get('/profile/get-profile');
-  console.log(res.data.data.data);
   return res.data.data;
 };
 
