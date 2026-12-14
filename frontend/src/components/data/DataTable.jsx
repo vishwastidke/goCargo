@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, React } from 'react';
 import {
-  flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  flexRender,
 } from '@tanstack/react-table';
+
 import {
   IconChevronDown,
   IconChevronLeft,
@@ -28,6 +29,9 @@ export default function DataTable({
   data = EMPTY,
   isLoading = false,
   pageSize = 10,
+  total,
+  page = 1,
+  onPageChange,
   filters,
   onRowClick,
   getRowId,
@@ -38,23 +42,41 @@ export default function DataTable({
   className = '',
 }) {
   const [sorting, setSorting] = useState(initialSorting);
+  const serverMode = typeof onPageChange === 'function';
 
   const table = useReactTable({
     data,
     columns,
     defaultColumn,
     getRowId,
-    state: { sorting },
+    state: {
+      sorting,
+      ...(serverMode && { pagination: { pageIndex: page - 1, pageSize } }),
+    },
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageSize } },
+    ...(serverMode
+      ? {
+          manualPagination: true,
+          pageCount: Math.max(1, Math.ceil((total ?? 0) / pageSize)),
+          onPaginationChange: (updater) => {
+            const current = { pageIndex: page - 1, pageSize };
+            const next = typeof updater === 'function' ? updater(current) : updater;
+            onPageChange(next.pageIndex + 1);
+          },
+        }
+      : {
+          getPaginationRowModel: getPaginationRowModel(),
+          initialState: { pagination: { pageSize } },
+        }),
   });
 
   const rows = table.getRowModel().rows;
-  const totalRows = table.getFilteredRowModel().rows.length;
+  const totalRows = serverMode ? (total ?? 0) : table.getFilteredRowModel().rows.length;
   const { pageIndex } = table.getState().pagination;
   const from = totalRows === 0 ? 0 : pageIndex * pageSize + 1;
   const to = Math.min((pageIndex + 1) * pageSize, totalRows);
@@ -104,7 +126,7 @@ export default function DataTable({
         >
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="border-b border-line bg-page">
+              <tr key={headerGroup.id} className="border-b border-line bg-accent-soft">
                 {headerGroup.headers.map((header) => {
                   const canSort = header.column.getCanSort();
                   const sorted = header.column.getIsSorted(); // 'asc' | 'desc' | false
