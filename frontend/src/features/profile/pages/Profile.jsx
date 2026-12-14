@@ -16,7 +16,6 @@ export default function Profile() {
     queryFn: getProfile,
   });
   const data = useSelector(selectUser);
-  console.log('profile:', data);
   if (isLoading) {
     return (
       <PageContainer size="form">
