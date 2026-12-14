@@ -9,20 +9,20 @@ import {
 } from '../services/verification.services.js';
 import { generateAccessAndRefreshToken } from '../services/auth.services.js';
 import { db } from '../db/index.js';
-import { users } from '../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { users, emailVerificationTokens, lspProfile } from '../db/schema.js';
+import { eq, and } from 'drizzle-orm';
 import { cookieOptions } from '../utils/cookieOptions.js';
+import jwt from 'jsonwebtoken';
+import crypto from 'node:crypto';
+import { isDemoAccount } from '../demo/isDemoAccount.js';
 
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     throw new ApiError(400, 'Email and password required');
   }
-
   const result = await loginUser(email, password);
-
   const { accessToken, refreshToken, user } = result;
-
   return res
     .status(200)
     .cookie('accessToken', accessToken, { ...cookieOptions })
@@ -53,7 +53,6 @@ const logout = asyncHandler(async (req, res) => {
 const isValidEmail = (e) => typeof e === 'string' && /^\S+@\S+\.\S+$/.test(e);
 
 const registerUser = asyncHandler(async (req, res) => {
-  console.log('signupreqbody:', req.body);
   const { name, email, password, role, companyName, contact, companyAddress } = req.body;
 
   if (!name || !email || !password || !role) {
@@ -82,8 +81,6 @@ const registerUser = asyncHandler(async (req, res) => {
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
-  // return res.status(200)
-  //           .json(new ApiResponse(200, req.user, "Current user fetched successfully"))
   const { id } = req.user;
 
   if (!id) {
@@ -99,7 +96,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
   if (!token) throw new ApiError(400, 'Verification token is required');
 
   const result = await verifyEmailService(token);
-  res.status(200).json(result);
+  res.status(200).json(new ApiResponse(200, result, 'Email verfied. You can login now'));
 });
 
 const resendVerification = asyncHandler(async (req, res) => {
@@ -110,7 +107,7 @@ const resendVerification = asyncHandler(async (req, res) => {
   res.status(200).json(result);
 });
 
-// const cookieOptions = { httpOnly: true, secure: true };
+const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
   const incomingRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
@@ -129,30 +126,29 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
   if (!user) throw new ApiError(401, 'Invalid refresh token');
   if (!user.emailVerifiedAt) throw new ApiError(403, 'Please verify your email first');
 
-  // the DB holds only the hash, so hash the incoming token before comparing
-  if (hashToken(incomingRefreshToken) !== user.refreshToken) {
-    throw new ApiError(401, 'Refresh token is expired or already used');
+  if (user.role === 'LSP') {
+    const [profile] = await db
+      .select({ approvalStatus: lspProfile.approvalStatus })
+      .from(lspProfile)
+      .where(eq(lspProfile.userId, user.id));
+
+    if (profile?.approvalStatus !== 'APPROVED') {
+      throw new ApiError(403, 'Your account is not approved.');
+    }
   }
 
-  const { accessToken, refreshToken: newRefreshToken } = generateAccessAndRefreshToken(user);
-
-  // swap old for new only if the old one is still the saved one
-  const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
-
-  const updated = await db
-    .update(users)
-    .set({ refreshToken: hashToken(newRefreshToken) })
-    .where(and(eq(users.id, user.id), eq(users.refreshToken, user.refreshToken)))
-    .returning({ id: users.id });
-
-  if (updated.length === 0) {
-    throw new ApiError(401, 'Refresh token is expired or already used');
+  if (!isDemoAccount(user) && hashToken(incomingRefreshToken) !== user.refreshToken) {
+    throw new ApiError(401, 'Refresh token expired or used already');
   }
+
+  const { accessToken, refreshToken: newRefreshToken } = await generateAccessAndRefreshToken(
+    user.id,
+  );
 
   return res
     .status(200)
-    .cookie('accessToken', accessToken, ...cookieOptions)
-    .cookie('refreshToken', newRefreshToken, ...cookieOptions)
+    .cookie('accessToken', accessToken, cookieOptions)
+    .cookie('refreshToken', newRefreshToken, cookieOptions)
     .json(
       new ApiResponse(
         200,
@@ -160,6 +156,29 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
         'Access token refreshed successfully',
       ),
     );
+});
+
+const resendVerificationByToken = asyncHandler(async (req, res) => {
+  const { verificationToken } = req.body;
+
+  const tokenHash = crypto.createHash('sha256').update(verificationToken).digest('hex');
+
+  const [row] = await db
+    .select()
+    .from(emailVerificationTokens)
+    .where(eq(emailVerificationTokens.tokenHash, tokenHash));
+
+  if (!row) throw new ApiError(400, 'Invalid link', { code: 'LINK_INVALID' });
+
+  const [user] = await db.select().from(users).where(eq(users.id, row.userId));
+
+  if (user.emailVerifiedAt) {
+    throw ApiError.fromCode('ALREADY_VERIFIED');
+  }
+
+  await resendVerificationService(user.email);
+
+  return res.status(200).json(new ApiResponse(200, null, 'Verification email sent'));
 });
 
 export {
@@ -170,4 +189,5 @@ export {
   resendVerification,
   refreshAccessToken,
   getCurrentUser,
+  resendVerificationByToken,
 };
