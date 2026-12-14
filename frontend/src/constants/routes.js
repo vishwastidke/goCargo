@@ -6,7 +6,7 @@ export const ROUTES = {
   // Public
   LANDING: '/',
   VERIFY_EMAIL_SENT: '/verify-email/sent',
-  VERIFY_EMAIL: '/verify-email',
+  VERIFY_EMAIL: '/verify-email/:verificationToken',
   ACCOUNT_STATUS: '/account-status',
 
   // Protected, inside the Shell
@@ -27,7 +27,7 @@ export const ROUTES = {
   CONTAINER_EDIT: `${APP}/containers/:id/edit`,
   EARNINGS: `${APP}/earnings`,
 
-  ADMIN: `${APP}/admin`,
+  ADMIN: `${APP}/admin/overview`,
   ADMIN_LSPS: `${APP}/admin/lsps`,
   ADMIN_SHIPPERS: `${APP}/admin/shippers`,
   ADMIN_CONTAINERS: `${APP}/admin/containers`,
