@@ -4,20 +4,15 @@ import { BrandHeader } from './BrandHeader';
 import { NAV_CONFIG } from '../../config/navConfig';
 import { getMenuType, getHomePath } from '../../config/menuHelper';
 import { selectUser } from '../../store/AuthSlice';
-// import { getPendingLspCount } from '../../api/admin';
+import { MENU_TYPES } from '../../constants/menuTypes';
+import { useHasUnread } from '../../features/messages/useHasUnread.js';
 
 export default function Sidebar({ open, onClose }) {
-  console.log('selectuser', selectUser);
   const user = useSelector(selectUser);
   const menuType = getMenuType(user);
   const items = NAV_CONFIG[menuType] ?? [];
-  console.log('sidebar:', user);
-  // Only admins need this number, so only admins make the request.
-  // const { data: pendingCount = 0 } = useQuery({
-  //   queryKey: ['admin', 'pending-lsp-count'],
-  //   queryFn: getPendingLspCount,
-  //   enabled: menuType === MENU_TYPES.ADMIN,
-  // });
+
+  const hasUnread = useHasUnread();
 
   return (
     <>
@@ -60,6 +55,12 @@ export default function Sidebar({ open, onClose }) {
                     {pendingCount}
                   </span>
                 )} */}
+                {item.id === 'messages' && hasUnread && (
+                  <>
+                    <span className="ml-auto h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+                    <span className="sr-only">New messages</span>
+                  </>
+                )}
               </NavLink>
             );
           })}

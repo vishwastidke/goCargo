@@ -36,7 +36,7 @@ export default function UserMenu() {
   };
 
   const itemClass =
-    'flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-body text-ink-soft hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-line';
+    'flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-body text-ink-soft hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-line cursor-pointer';
 
   return (
     <div ref={wrapperRef} className="relative">
