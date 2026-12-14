@@ -4,7 +4,7 @@ export default function Toaster() {
   return (
     <SonnerToaster
       position="top-right"
-      duration={8000}
+      duration={3000}
       toastOptions={{
         unstyled: true,
         classNames: {

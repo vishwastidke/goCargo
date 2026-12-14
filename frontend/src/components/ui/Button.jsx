@@ -1,9 +1,12 @@
 import { forwardRef } from 'react';
 
 const VARIANTS = {
-  primary: 'bg-accent text-white border border-transparent hover:bg-accent-hover',
-  secondary: 'bg-surface text-ink border border-line-strong hover:bg-page',
-  danger: 'bg-surface text-danger-ink border border-danger-line hover:bg-danger-soft',
+  primary:
+    'cursor-pointer bg-accent text-white border border-transparent hover:bg-accent-hover shadow-sm hover:shadow-md hover:shadow-accent-soft',
+  secondary:
+    'cursor-pointer bg-surface text-ink hover:text-white border border-line-strong shadow-sm hover:bg-accent hover:shadow-md hover:shadow-accent-soft ',
+  danger:
+    'cursor-pointer bg-surface text-danger-ink border border-danger-line hover:bg-danger hover:text-white',
   ghost: 'bg-transparent text-accent-ink border border-transparent hover:bg-accent-soft',
 };
 
@@ -16,7 +19,7 @@ const Button = forwardRef(function Button(
   {
     variant = 'primary',
     size = 'md',
-    icon: Icon, // pass a Tabler component, e.g. icon={IconPlus}
+    icon: Icon,
     loading = false,
     disabled = false,
     type = 'button',
