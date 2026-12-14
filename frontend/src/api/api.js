@@ -1,114 +1,87 @@
-// api.js
 import axios from 'axios';
 
+// Same origin: the backend serves the frontend
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1',
+  baseURL: '/api/v1',
   withCredentials: true,
 });
 
-// 401 on these means "wrong details" or "no session", not "token expired"
 const NO_REFRESH_URLS = [
   '/auth/login',
   '/auth/register',
   '/auth/refresh-token',
   '/auth/resend-email-verification',
+  '/auth/verify-email',
 ];
+
+const WAKE_STATUSES = [502, 503, 504];
+const MAX_WAKE_RETRIES = 4;
+const WAKE_DELAY_MS = 3000;
 
 let onAuthFailure = () => {};
 export const setOnAuthFailure = (fn) => {
   onAuthFailure = fn;
 };
 
-// Many requests failing together share one refresh call
-// let refreshPromise = null;
-
-// api.interceptors.response.use(
-//   (res) => res,
-//   async (error) => {
-//     const original = error.config;
-//     const status = error.response?.status;
-//     const skip = NO_REFRESH_URLS.some((u) => original?.url?.includes(u));
-
-//     if (status !== 401 || !original || original._retry || skip) {
-//       return Promise.reject(error);
-//     }
-
-//     original._retry = true;
-
-//     try {
-//       refreshPromise =
-//         refreshPromise ||
-//         api.post("/auth/refresh-token").finally(() => {
-//           refreshPromise = null;
-//         });
-
-//       await refreshPromise;
-//       return api(original);
-//     } catch (refreshError) {
-//       onAuthFailure(); // store.js knows nothing about this, main.jsx wires it
-//       return Promise.reject(refreshError);
-//     }
-//   }
-// );
 let refreshPromise = null;
 
-// 1. Ensure refresh-token is strictly in NO_REFRESH_URLS to prevent loop
+// Only one refresh request runs at a time
+function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post('/auth/refresh-token')
+      .catch((err) => {
+        const status = err.response?.status;
+        if (status === 401 || status === 403) onAuthFailure();
+        throw err;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
 
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config;
+    if (!original || axios.isCancel(error)) return Promise.reject(error);
+
     const status = error.response?.status;
 
-    // Check if the request is in the skip list
-    const isSkipUrl = NO_REFRESH_URLS.some((u) => original?.url?.includes(u));
+    // Server waking up: retry safe (GET) requests only
+    const serverWaking = !error.response || WAKE_STATUSES.includes(status);
+    const wakeRetries = original.__wakeRetries ?? 0;
 
-    // If it's not a 401, or already retried, or is a skipped auth URL:
-    if (status !== 401 || !original || original._retry || isSkipUrl) {
+    if (serverWaking && original.method === 'get' && wakeRetries < MAX_WAKE_RETRIES) {
+      original.__wakeRetries = wakeRetries + 1;
+      await new Promise((resolve) => setTimeout(resolve, WAKE_DELAY_MS));
+      return api(original);
+    }
+
+    // Expired access token: refresh once, then retry
+    const isSkipUrl = NO_REFRESH_URLS.some((u) => original.url?.includes(u));
+    if (status !== 401 || original._retry || isSkipUrl) {
       return Promise.reject(error);
     }
 
     original._retry = true;
-
-    try {
-      // 2. Ensure only ONE refresh request is in flight
-      if (!refreshPromise) {
-        refreshPromise = api
-          .post(
-            '/auth/refresh-token',
-            {},
-            { withCredentials: true }, // CRUCIAL if refresh token is in httpOnly cookie
-          )
-          .then((res) => {
-            // If backend returns new access token in JSON body:
-            const newAccessToken = res.data?.accessToken || res.data?.data?.accessToken;
-            if (newAccessToken) {
-              api.defaults.headers.common['Authorization'] = `Bearer ${newAccessToken}`;
-            }
-            return newAccessToken;
-          })
-          .finally(() => {
-            refreshPromise = null;
-          });
-      }
-
-      const token = await refreshPromise;
-
-      // 3. Update the Authorization header on the retry call
-      if (token) {
-        original.headers['Authorization'] = `Bearer ${token}`;
-      }
-
-      return api(original);
-    } catch (refreshError) {
-      // 4. Refresh token is dead -> purge state and redirect
-      onAuthFailure();
-      return Promise.reject(refreshError);
-    }
+    await refreshSession();
+    return api(original);
   },
 );
+
 export default api;
 
-export const getErrorMessage = (error) =>
-  error?.response?.data ||
-  (error?.request ? 'Cannot reach the server. Please try again.' : 'Something went wrong');
+export const getErrorMessage = (error) => {
+  if (error?.response?.data) {
+    return error.response.data;
+  }
+
+  if (error?.request) {
+    return 'Cannot reach the server. Please try again.';
+  }
+
+  return 'Something went wrong';
+};
