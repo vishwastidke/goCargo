@@ -6,11 +6,13 @@ export default function ConfirmDialog({
   onOpenChange,
   title,
   message,
+  children,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   tone = 'primary',
   loading = false,
   onConfirm,
+  onCancel,
 }) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -26,10 +28,19 @@ export default function ConfirmDialog({
             </AlertDialog.Description>
           )}
 
+          {children && <div className="mt-3">{children}</div>}
+
           <div className="mt-4 flex justify-end gap-2">
             {/* Radix puts focus on Cancel first, the safe choice */}
             <AlertDialog.Cancel asChild>
-              <Button variant="secondary" disabled={loading}>
+              <Button
+                variant="secondary"
+                disabled={loading}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onCancel();
+                }}
+              >
                 {cancelLabel}
               </Button>
             </AlertDialog.Cancel>

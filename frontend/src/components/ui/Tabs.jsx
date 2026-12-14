@@ -22,7 +22,7 @@ export default function Tabs({ tabs, value, onChange, label = 'Sections', classN
     <div
       role="tablist"
       aria-label={label}
-      className={`flex gap-4 overflow-x-auto border-b border-line ${className}`}
+      className={` flex gap-4 overflow-x-auto border-b border-line ${className}`}
     >
       {tabs.map((tab, index) => {
         const selected = tab.value === value;
