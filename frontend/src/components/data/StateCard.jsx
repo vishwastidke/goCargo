@@ -9,20 +9,6 @@ export default function StateCard({
   summary,
   action,
 }) {
-  console.log({
-    icon: typeof Icon,
-    title: typeof title,
-    message: typeof message,
-    summary: typeof summary,
-    summaryVal: summary,
-    action: typeof action,
-  });
-  console.log('statecard-tone:', tone);
-  console.log('statecard-icon:', Icon);
-  console.log('statecard-title:', title);
-  console.log('statecard-message:', message);
-  console.log('statecard-summary:', summary);
-  console.log(typeof summary);
   return (
     <div className="flex flex-col items-center text-center">
       {Icon && (
@@ -37,11 +23,11 @@ export default function StateCard({
 
       {message && <p className="mt-1 text-body text-ink-soft">{message}</p>}
 
-      {summary ?? (
+      {/* {summary ?? (
         <div className="mt-4 w-full rounded-banner bg-page p-3 text-left">
-          {/* <DetailsList rows={summary.rows} total={summary.total} /> */}
+          <DetailsList rows={summary.rows} total={summary.total} />
         </div>
-      )}
+      )} */}
 
       {action && <div className="mt-4">{action}</div>}
     </div>
