@@ -1,17 +1,3 @@
-/**
- * Cargo Marketplace: Tailwind config (V1)
- *
- * Why this file exists: it is the single source of truth for how the app looks.
- * Colors, text sizes, text weights and corner radii are REPLACED (not extended),
- * so classes like `bg-blue-500`, `text-lg` or `font-bold` do not exist.
- * If a style is not in this file, it is not part of the design.
- *
- * Written for Tailwind v3 syntax. Tailwind v4 can load this file with
- * `@config "../tailwind.config.js";` in your CSS, but check the build after switching.
- *
- * Fonts: install `@fontsource/inter` and import weights 400 and 500 in main.jsx.
- */
-
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
@@ -54,7 +40,7 @@ export default {
       success: {
         DEFAULT: '#059646',
         soft: '#ECFDF5',
-        ink: '#04955b',
+        ink: '#047857',
         line: '#3afd64',
       },
 
@@ -131,12 +117,12 @@ export default {
         page: '80rem', // table pages
       },
       minHeight: {
-        chat: '28rem',
+        chat: '43rem',
       },
       gridTemplateColumns: {
         booking: 'minmax(0, 1fr) minmax(0, 1fr)', // booking page: details left, chat right
         form: 'minmax(0, 1.5fr) minmax(0, 1fr)', // form left, live summary right
-        inbox: '15rem minmax(0, 1fr)', // messages: thread list left, chat right
+        inbox: '20rem minmax(0, 1fr)', // messages: thread list left, chat right
       },
 
       // ---------- Elevation ----------
