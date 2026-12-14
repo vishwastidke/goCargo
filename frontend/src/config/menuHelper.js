@@ -4,7 +4,6 @@ import { ROUTES } from '../constants/routes';
 import { APPROVAL_STATUS, ACCOUNT_STATUS } from './status.js';
 
 export function getMenuType(user) {
-  console.log('getuser:', user.data.role);
   if (!user) return null;
   if (user?.data?.role === ROLES.SHIPPER) return MENU_TYPES.SHIPPER;
   if (user?.data?.role === ROLES.ADMIN) return MENU_TYPES.ADMIN;
