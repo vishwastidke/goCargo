@@ -9,6 +9,7 @@ import { generateTemporaryToken } from '../utils/tokens.js';
 import { sendEmail, emailVerficationMailGen, forgotPasswordMailGen } from './email.services.js';
 import { resendVerificationMail } from './verification.services.js';
 import crypto from 'crypto';
+import { shouldSkipMail } from '../utils/mailGuard.js';
 
 export const generateAccessAndRefreshToken = async (userId) => {
   try {
@@ -62,9 +63,6 @@ export async function loginUser(email, password) {
     if (lsp.approvalStatus === UserStatusEnum.REJECTED) {
       throw ApiError.fromCode('LSP_REJECTED');
     }
-    if (lsp.approvalStatus === UserStatusEnum.SUSPENDED) {
-      throw ApiError.fromCode('ACCOUNT_SUSPENDED');
-    }
   }
 
   const { accessToken, refreshToken } = await generateAccessAndRefreshToken(user.id);
@@ -90,7 +88,6 @@ export async function signup({
   contact,
   companyAddress,
 }) {
-  // Normalize role casing
   const normalizedRole = typeof role === 'string' ? role.toUpperCase() : '';
 
   const validRoles = [UserRolesEnum.SHIPPER || 'SHIPPER', UserRolesEnum.LSP || 'LSP'];
@@ -150,14 +147,23 @@ export async function signup({
 
   // Send email verification after successful commit
   try {
+    if (shouldSkipMail(user.email)) {
+      console.log('[mail] skipped (fake address):', subject);
+      return { skipped: true };
+    }
+
     await sendEmail({
       email: user.email,
       subject: 'Please Verify your email',
       mailgenContent: emailVerficationMailGen(
         user.name || user.username,
-        `${process.env.BASE_URL}/api/v1/auth/verify-email/${unhashedToken}`,
+        `${process.env.FRONTEND_URL}/verify-email/${unhashedToken}`,
       ),
     });
+    if (shouldSkipMail(user.email)) {
+      console.log('[mail] skipped (fake address):', subject);
+      return { skipped: true };
+    }
   } catch (err) {
     console.error('Verification email failed:', err.message);
   }
@@ -176,9 +182,9 @@ export async function getUser(id) {
     })
     .from(users)
     .where(eq(users.id, id));
-  if (!user) return res.status(404).json({ message: 'User not found' });
+  if (!user) throw new ApiError(404, 'User not found');
 
-  let approvalStatus = null; // stays null for shipper and admin
+  let approvalStatus = null;
 
   if (user.role === 'LSP') {
     const [profile] = await db
