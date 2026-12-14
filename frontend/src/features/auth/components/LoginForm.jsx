@@ -30,17 +30,15 @@ export default function LoginForm({ onSwitch }) {
   } = useForm({ defaultValues: { email: '', password: '' } });
 
   const onSubmit = async (data) => {
-    console.log(data);
     setAuthError(null);
     setResendMessage('');
 
     try {
       const userData = await dispatch(login(data)).unwrap();
-      console.log(userData);
       navigate(getHomePath(userData), { replace: true });
     } catch (err) {
+      console.log('login error', err);
       const code = err?.code;
-      console.log('login: navigating with reason', code);
       if (ACCOUNT_STATUS_CODES.includes(code)) {
         navigate(
           `/account-status?/reason=${code}`,
@@ -54,10 +52,7 @@ export default function LoginForm({ onSwitch }) {
   };
 
   const handleResend = async () => {
-    console.log('clciked');
-
     const email = getValues('email');
-    console.log(email);
     if (!email) return;
 
     setResending(true);
@@ -74,7 +69,7 @@ export default function LoginForm({ onSwitch }) {
 
   return (
     <>
-      <div className="rounded-card border border-line p-8">
+      <div className="rounded-card bg-surface border border-line p-8">
         <BrandHeader title="Log in" />
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3">
           {authError && (
@@ -85,7 +80,7 @@ export default function LoginForm({ onSwitch }) {
                   type="button"
                   onClick={handleResend}
                   disabled={resending}
-                  className="ml-1 text-accent-ink"
+                  className="ml-1 text-accent-ink cursor-pointer hover:underline"
                 >
                   {resending ? 'Sending...' : 'Resend email'}
                 </button>

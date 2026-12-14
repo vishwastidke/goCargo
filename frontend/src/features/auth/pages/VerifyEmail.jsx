@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import AuthStatusScreen from '../AuthStatusScreen.jsx';
-import { ACCOUNT_STATUS } from '../../../config/accountStatus.js';
-import { verifyEmail, resendVerifyEmail } from '../api/auth.api.js';
+import { AUTH_STATUS } from '../../../config/authstatusConfig.js';
+import { verifyEmail, resendVerifyEmail, resendVerifyEmailByToken } from '../api/auth.api.js';
 import { toast } from 'sonner';
+
 export default function VerifyEmail() {
-  const [params] = useSearchParams();
-  const token = params.get('token');
+  const { verificationToken } = useParams();
   const navigate = useNavigate();
   const called = useRef(false);
   const [status, setStatus] = useState(null);
@@ -15,39 +15,35 @@ export default function VerifyEmail() {
     if (called.current) return;
     called.current = true;
 
-    if (!token) {
-      setStatus(ACCOUNT_STATUS.LINK_INVALID);
+    if (!verificationToken) {
+      setStatus(AUTH_STATUS.LINK_INVALID);
       return;
     }
-    verifyEmail(token)
+    verifyEmail(verificationToken)
       .then(() => {
         sessionStorage.removeItem('pendingVerification');
-        setStatus(ACCOUNT_STATUS.EMAIL_VERIFIED);
+        setStatus(AUTH_STATUS.EMAIL_VERIFIED);
       })
       .catch((err) => {
         const code = err?.response?.data?.code;
-        setStatus(ACCOUNT_STATUS[code] ?? ACCOUNT_STATUS.UNKNOWN_ERROR);
+        setStatus(AUTH_STATUS[code] ?? AUTH_STATUS.UNKNOWN_ERROR);
       });
-  }, [token]);
+  }, [verificationToken]);
 
   async function handleResend() {
-    let email = null;
     try {
-      email = JSON.parse(sessionStorage.getItem('pendingVerification'))?.email;
-    } catch {}
-
-    if (!email) {
-      navigate('/?login=1');
-      return;
-    }
-    try {
-      await resendVerifyEmail(email);
+      await resendVerifyEmailByToken(verificationToken);
       toast.success('New link sent');
-      navigate('/verify-email/sent', { replace: true });
-    } catch {
-      toast.error('Could not resend. Try again shortly.');
+      setStatus(AUTH_STATUS.EMAIL_SENT); // show "check your email" right here
+    } catch (err) {
+      const code = err?.response?.data?.code;
+      if (AUTH_STATUS[code]) {
+        setStatus(AUTH_STATUS[code]);
+      } else {
+        toast.error('Could not resend. Try again shortly.');
+      }
     }
   }
-  console.log('verifymailst:', status);
+
   return <AuthStatusScreen status={status} onResend={handleResend} />;
 }

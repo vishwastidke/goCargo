@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { getApiError } from '../../../config/errors';
+import { getApiError } from '../../../config/errors/index.js';
 import FormField from '../../../components/ui/FormField';
 import Input from '../../../components/ui/Input';
 import Button from '../../../components/ui/Button';
@@ -31,8 +31,6 @@ export default function SignupForm({ onSwitch }) {
   });
 
   const onSubmit = async ({ ...data }) => {
-    console.log('signupfrom:', data);
-    console.log('clicked');
     setAuthError(null);
     try {
       await registerFullAccount(data);
@@ -40,7 +38,6 @@ export default function SignupForm({ onSwitch }) {
       navigate('/verify-email/sent', { state: { email: data.email }, replace: true });
     } catch (err) {
       setAuthError(getApiError(err));
-      console.log(err.code, err.message, err.response, err.config?.url);
     }
   };
 
@@ -50,14 +47,14 @@ export default function SignupForm({ onSwitch }) {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4 w-full">
         {authError && <Alert tone={authError.tone}>{authError.message}</Alert>}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mt-2">
           <FormField label="I am a" error={errors.role?.message} className="w-full">
             <Select
               className="w-full"
               {...register('role', { required: 'Please choose your role' })}
             >
               <option value="">Select role</option>
-              <option value="SHIPPER">Shipper (I want to book space)</option>
+              <option value="SHIPPER">Exporter (I want to book space)</option>
               <option value="LSP">Consolidator (I list container space)</option>
             </Select>
           </FormField>
