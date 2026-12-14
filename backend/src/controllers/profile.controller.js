@@ -4,7 +4,6 @@ import { asyncHandler } from '../utils/async-handler.js';
 import { getProfile, updateProfile } from '../services/profile.services.js';
 
 const updateProfileController = asyncHandler(async (req, res) => {
-  console.log('profilecontrollerreq:', req.body);
   const { id, role } = req.user;
 
   const { companyName, companyAddress, contact } = req.body;
