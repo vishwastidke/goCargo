@@ -1,4 +1,4 @@
-import useCountdown from '../../hooks/useCountDown.js';
+import useCountdown from '../../hooks/useCountdown.js'
 
 function format(ms) {
   const total = Math.ceil(ms / 1000);
