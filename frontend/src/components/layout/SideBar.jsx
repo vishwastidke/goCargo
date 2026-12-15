@@ -1,10 +1,10 @@
 import { NavLink } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { BrandHeader } from './BrandHeader';
-import { NAV_CONFIG } from '../../config/navConfig';
-import { getMenuType, getHomePath } from '../../config/menuHelper';
-import { selectUser } from '../../store/AuthSlice';
-import { MENU_TYPES } from '../../constants/menuTypes';
+import { BrandHeader } from './BrandHeader.jsx';
+import { NAV_CONFIG } from '../../config/navConfig.js';
+import { getMenuType, getHomePath } from '../../config/menuHelper.js';
+import { selectUser } from '../../store/AuthSlice.js';
+import { MENU_TYPES } from '../../constants/menuTypes.js';
 import { useHasUnread } from '../../features/messages/useHasUnread.js';
 
 export default function Sidebar({ open, onClose }) {

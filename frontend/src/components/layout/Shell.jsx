@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import Sidebar from './Sidebar.jsx';
-import Topbar from './Topbar.jsx'; 
+import Sidebar from './SideBar.jsx';
+import Topbar from './TopBar.jsx'; 
 import SocketBridge from '../../app/SocketBridge';
 export default function Shell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
